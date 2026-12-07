@@ -1,35 +1,13 @@
-return {
-  "nvim-lualine/lualine.nvim",
-  opts = function(_, opts)
-  local auto = require("lualine.themes.auto")
+local function configure(_, opts)
+  local auto = vim.deepcopy(require("lualine.themes.auto"))
 
   local colors = {
-    rosewater = "#f2d5cf",
-    flamingo = "#eebebe",
-    pink = "#f4b8e4",
-    mauve = "#ca9ee6",
     red = "#e78284",
-    maroon = "#ea999c",
-    peach = "#ef9f76",
     yellow = "#e5c890",
     green = "#a6d189",
     teal = "#81c8be",
-    sky = "#99d1db",
-    sapphire = "#85c1dc",
     blue = "#8caaee",
-    lavender = "#babbf1",
-    text = "#c6d0f5",
-    subtext1 = "#b5bfe2",
-    subtext0 = "#a5adce",
-    overlay2 = "#949cbb",
-    overlay1 = "#838ba7",
-    overlay0 = "#737994",
-    surface2 = "#626880",
-    surface1 = "#51576d",
     surface0 = "#414559",
-    base = "#303446",
-    mantle = "#292c3c",
-    crust = "#232634",
   }
 
   local function separator()
@@ -43,14 +21,11 @@ return {
   end
 
   local function custom_branch()
-    local gitsigns = vim.b.gitsigns_head
-    local fugitive = vim.fn.exists("*FugitiveHead") == 1 and vim.fn.FugitiveHead() or ""
-    local branch = gitsigns or fugitive
-    if branch == nil or branch == "" then
-      return ""
-    else
-      return " " .. branch
+    local branch = vim.b.gitsigns_head
+    if (not branch or branch == "") and vim.fn.exists("*FugitiveHead") == 1 then
+      branch = vim.fn.FugitiveHead()
     end
+    return branch and branch ~= "" and (" " .. branch) or ""
   end
 
   local modes = { "normal", "insert", "visual", "replace", "command", "inactive", "terminal" }
@@ -104,7 +79,6 @@ return {
           removed = { fg = colors.red, bg = "none", gui = "bold" },
         },
         symbols = { added = "+", modified = "~", removed = "-" },
-        source = nil,
         padding = { left = 1, right = 0 },
       },
     },
@@ -242,5 +216,9 @@ return {
   }
 
   return opts
-  end,
+end
+
+return {
+  "nvim-lualine/lualine.nvim",
+  opts = configure,
 }
